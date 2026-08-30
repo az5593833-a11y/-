@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沙海遗珍·指尖靖边 - 沉浸式非遗展厅</title>
+    <style>
+        /* ================= 全局与深色金主题 ================= */
+        :root { --primary: #D4AF37; --bg-dark: #111; }
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        html { scroll-behavior: smooth; }
+        body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg-dark); color: #fff; overflow-x: hidden; }
+
+        /* ================= 导航与进度栏 ================= */
+        header { position: fixed; top: 0; width: 100%; height: 70px; background: linear-gradient(rgba(0,0,0,0.9), transparent); display: flex; justify-content: space-between; align-items: center; padding: 0 5%; z-index: 1000; }
+        .logo { font-family: "STZhongsong", serif; font-size: 1.5rem; color: var(--primary); letter-spacing: 2px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);}
+        .nav-links a { text-decoration: none; color: #fff; margin-left: 30px; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+        
+        .progress-bar { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 20px; z-index: 500; }
+        .progress-dot { width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.5); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #888; transition: 0.4s; backdrop-filter: blur(5px); }
+        .progress-dot.active { border-color: var(--primary); color: #fff; background: var(--primary); box-shadow: 0 0 15px var(--primary); }
+
+        /* ================= 展区基础布局 ================= */
+        .section { min-height: 100vh; padding: 100px 8% 50px 8%; display: flex; align-items: center; justify-content: space-between; position: relative; background-size: cover; background-position: center; background-attachment: fixed; }
+        .overlay { position: absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(90deg, rgba(15,15,15,0.95) 0%, rgba(15,15,15,0.7) 45%, rgba(15,15,15,0.3) 100%); z-index: 1; }
+        
+        /* 首尾页居中布局 */
+        .section.center-layout { flex-direction: column; justify-content: center; text-align: center; }
+        .section.center-layout .overlay { background: rgba(15,15,15,0.7); }
+
+        /* ================= 首尾页专属 UI ================= */
+        .hero-title { font-family: "STZhongsong", serif; font-size: 5.5rem; color: var(--primary); letter-spacing: 15px; text-shadow: 0 10px 30px rgba(0,0,0,0.9); margin-bottom: 20px; z-index: 2;}
+        .hero-subtitle { font-size: 1.5rem; color: #ccc; letter-spacing: 5px; margin-bottom: 50px; z-index: 2;}
+        .btn-large { display: inline-block; padding: 15px 40px; font-size: 1.2rem; color: var(--primary); border: 2px solid var(--primary); background: rgba(212, 175, 55, 0.1); text-decoration: none; border-radius: 30px; transition: 0.3s; z-index: 2; cursor: pointer; backdrop-filter: blur(5px);}
+        .btn-large:hover { background: var(--primary); color: #000; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3); }
+
+        .cert-box { background: rgba(0, 0, 0, 0.6); border: 2px solid var(--primary); padding: 50px 80px; text-align: center; z-index: 2; position: relative; max-width: 800px; backdrop-filter: blur(10px); }
+        .cert-box h2 { font-family: "STZhongsong", serif; font-size: 2.5rem; color: #fff; margin-bottom: 20px; }
+        .cert-box h1 { font-family: "STZhongsong", serif; font-size: 3.5rem; color: var(--primary); letter-spacing: 5px; margin: 30px 0; }
+        .seal-stamp { position: absolute; bottom: 30px; right: 50px; width: 100px; height: 100px; border: 4px solid #aa2929; border-radius: 10px; color: #aa2929; font-family: "STZhongsong", serif; font-size: 26px; font-weight: bold; display: flex; align-items: center; justify-content: center; line-height: 1.1; transform: rotate(-15deg); opacity: 0.8;}
+
+        /* ================= 左侧图文信息 (黑金透视) ================= */
+        .content-box { 
+            width: 48%; z-index: 2; background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); 
+        }
+        .title-container { display: flex; margin-bottom: 25px; }
+        .title-vertical { 
+            font-family: "STZhongsong", serif; font-size: 2.8rem; line-height: 1.1; color: var(--primary); writing-mode: vertical-rl; 
+            border-left: 4px solid var(--primary); padding-left: 15px; margin-right: 25px; letter-spacing: 5px; text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+        }
+        .text-content { flex: 1; }
+        .tag { border: 1px solid var(--primary); color: var(--primary); padding: 4px 12px; font-size: 0.9rem; display: inline-block; margin-bottom: 20px; background: rgba(212, 175, 55, 0.1); }
+        .desc-text { font-size: 1.1rem; line-height: 1.9; color: #eee; text-align: justify; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+        .history-text { background: rgba(255, 255, 255, 0.05); padding: 20px; font-size: 0.95rem; line-height: 1.7; color: #ccc; margin-top: 10px; border-left: 2px solid #555; }
+
+        /* ================= 右侧交互容器 ================= */
+        .interactive-box {
+            width: 45%; height: 550px; z-index: 2; background: rgba(0, 0, 0, 0.5); 
+            backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px;
+            display: flex; flex-direction: column; align-items: center; position: relative; padding: 20px; overflow: hidden;
+        }
+        .edu-title { color: var(--primary); font-size: 1.3rem; margin-bottom: 10px; font-family: "STZhongsong", serif;}
+        .edu-hint { font-size: 0.9rem; color: #bbb; margin-bottom: 20px; text-align: center; }
+        .status-msg { position: absolute; bottom: 20px; font-weight: bold; color: var(--primary); }
+
+        /* ================= 具象化交互 UI ================= */
+        
+        /* 1. 跑驴 */
+        .actor-scene { position: relative; width: 300px; height: 350px; border-bottom: 2px solid #555; display: flex; justify-content: center; align-items: flex-end; }
+        .props-bar { display: flex; gap: 15px; margin-top: 20px; }
+        .prop-btn { background: #333; border: 1px solid #666; color: #fff; padding: 8px 15px; cursor: pointer; border-radius: 5px; transition: 0.3s; }
+        .prop-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .prop-item { position: absolute; transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1); opacity: 0; transform: scale(0.5); pointer-events: none;}
+        .prop-item.equipped { opacity: 1; transform: scale(1); }
+
+        /* 2. 柳编 */
+        .weave-area { position: relative; width: 300px; height: 300px; border: 2px solid #63432B; background: rgba(99, 67, 43, 0.1); cursor: crosshair; }
+        .warp-line { position: absolute; width: 6px; height: 100%; background: #8B5A2B; top: 0; box-shadow: 1px 0 3px rgba(0,0,0,0.5); }
+        .weft-path { fill: none; stroke: var(--primary); stroke-width: 8; stroke-linecap: round; }
+
+        /* 3. 剁面 */
+        .board { position: absolute; bottom: 50px; width: 280px; height: 40px; background: #5C3A21; border-radius: 10px; box-shadow: 0 10px 0 #3a2211;}
+        .dough { position: absolute; bottom: 90px; width: 80px; height: 60px; background: #F3E5AB; border-radius: 50% 50% 40% 40%; cursor: grab; transition: 0.1s; box-shadow: inset -5px -5px 15px rgba(0,0,0,0.1); }
+        .knife { position: absolute; right: 20px; bottom: 100px; width: 80px; height: 60px; opacity: 0; transform-origin: bottom right; pointer-events: none; transition: 0.05s;}
+        .noodle-strand { position: absolute; bottom: 90px; width: 4px; background: #F3E5AB; animation: fall 1s forwards; }
+        @keyframes fall { to { transform: translateY(150px) rotate(20deg); opacity: 0; } }
+
+        /* 4. 霸王鞭 */
+        .body-silhouette { width: 150px; height: 350px; position: relative; }
+        .whip-stick { position: absolute; width: 120px; height: 10px; background: #8B0000; top: 50%; left: -100px; transform-origin: right center; opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; justify-content: space-around; align-items: center;}
+        .coin { width: 15px; height: 15px; border: 3px solid #FFD700; border-radius: 50%; background: transparent; }
+        .target-circle { position: absolute; width: 40px; height: 40px; border: 2px dashed #FFD700; border-radius: 50%; cursor: pointer; animation: pulse 1.5s infinite; }
+
+        /* 5. 说书 */
+        .shuoshu-scene { display: flex; width: 100%; height: 350px; justify-content: space-around; align-items: center; position: relative;}
+        .sanxian-box { position: relative; width: 120px; height: 350px; }
+        .clickable-part { cursor: pointer; transition: 0.2s; }
+        .clickable-part:hover { filter: brightness(1.5) drop-shadow(0 0 5px var(--primary)); }
+        .string-hitbox { position: absolute; height: 200px; width: 15px; top: 80px; z-index: 10; cursor: pointer; }
+        .bangzi { position: relative; width: 80px; height: 150px; cursor: pointer; transition: 0.1s; }
+        .bangzi:hover { filter: drop-shadow(0 0 5px var(--primary)); }
+        .inst-desc-panel { width: 90%; background: rgba(212, 175, 55, 0.1); border: 1px dashed var(--primary); padding: 15px; border-radius: 5px; color: #fff; font-size: 0.95rem; text-align: center; margin-top: -10px; min-height: 50px; display: flex; align-items: center; justify-content: center;}
+
+        /* ================= 视频弹窗 ================= */
+        .video-modal { position: fixed; top:0; left:0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; display: none; align-items: center; justify-content: center; flex-direction: column; opacity: 0; transition: 0.5s; }
+        .video-modal.show { display: flex; opacity: 1; }
+        .video-container { width: 80%; max-width: 900px; border: 2px solid var(--primary); box-shadow: 0 0 50px rgba(212, 175, 55, 0.2); background: #000;}
+        video { width: 100%; display: block; }
+        .close-video { margin-top: 20px; padding: 12px 35px; font-size: 1.1rem; background: transparent; color: #fff; border: 1px solid #fff; border-radius: 30px; cursor: pointer; transition: 0.3s; }
+        .close-video:hover { background: #fff; color: #000; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">指尖靖边 · 沉浸展厅</div>
+        <div class="nav-links">
+            <a href="#hero">首页</a>
+            <a href="#paolv">跑驴</a><a href="#liubian">柳编</a><a href="#duomian">剁荞面</a><a href="#bawang">霸王鞭</a><a href="#shuoshu">说书</a>
+        </div>
+    </header>
+
+    <div class="progress-bar">
+        <div class="progress-dot" id="dot-paolv">驴</div>
+        <div class="progress-dot" id="dot-liubian">编</div>
+        <div class="progress-dot" id="dot-duomian">面</div>
+        <div class="progress-dot" id="dot-bawang">鞭</div>
+        <div class="progress-dot" id="dot-shuoshu">书</div>
+    </div>
+
+    <!-- ================= 0. 封面页 ================= -->
+    <div class="section center-layout" id="hero" style="background-image: url('bg-hero.jpg');">
+        <div class="overlay"></div>
+        <h1 class="hero-title">沙海遗珍<br>指尖靖边</h1>
+        <p class="hero-subtitle">靖边县非物质文化遗产数字科普展厅</p>
+        <a href="#paolv" class="btn-large">开启文化探索之旅 ↓</a>
+    </div>
+
+    <!-- ================= 1. 跑驴 ================= -->
+    <div class="section" id="paolv" style="background-image: url('bg-paolv.jpg');">
+        <div class="overlay"></div>
+        <div class="content-box">
+            <div class="title-container">
+                <div class="title-vertical">靖边跑驴</div>
+                <div class="text-content">
+                    <div class="tag">国家级非物质文化遗产  · 民间舞蹈</div>
+                    <p class="desc-text">跑驴是流传于陕北高原的一种幽默风趣的传统民间舞蹈。表演者将竹木扎成的“毛驴”道具系在腰间，巧妙地运用前扑、后仰、跌跤、尥蹶子等夸张动作，生动模拟出骑驴行路的各种情态。</p>
+                </div>
+            </div>
+            <div class="history-text">
+                <strong>文化溯源：</strong> 起源于农耕时代，多在春节、元宵节等传统佳节的“闹秧歌”活动中压轴出场。它不仅是对日常生活的艺术提炼，更深刻反映了黄土高原人民在艰苦自然环境下乐观豁达的生存哲学。
+            </div>
+        </div>
+        <div class="interactive-box">
+            <div class="edu-title">工艺拆解：跑驴行头组装</div>
+            <div class="edu-hint">点击下方按钮，将道具穿戴到表演者身上</div>
+            
+            <div class="actor-scene">
+                <svg viewBox="0 0 100 200" width="120" style="position: absolute; bottom: 0;">
+                    <path d="M40,120 L30,190 M60,120 L70,190" stroke="#aaa" stroke-width="8" fill="none"/>
+                    <rect x="30" y="50" width="40" height="70" rx="10" fill="#9B2E20"/>
+                    <circle cx="50" cy="30" r="20" fill="#F4D0B4"/>
+                    <path d="M30,60 L10,100 M70,60 L90,100" stroke="#9B2E20" stroke-width="8" fill="none"/>
+                </svg>
+                <svg id="item-frame" class="prop-item" viewBox="0 0 150 100" width="180" style="bottom: 40px;">
+                    <path d="M30,50 C50,20 100,20 120,50 L140,20 M10,50 L140,50 M30,50 L10,90 M120,50 L140,90" stroke="#8B5A2B" stroke-width="4" fill="none"/>
+                    <ellipse cx="20" cy="30" rx="15" ry="25" stroke="#8B5A2B" stroke-width="4" fill="none"/>
+                </svg>
+                <svg id="item-cloth" class="prop-item" viewBox="0 0 150 80" width="180" style="bottom: 30px;">
+                    <path d="M10,0 L140,0 L150,80 L0,80 Z" fill="rgba(218, 41, 28, 0.85)"/>
+                    <path d="M0,80 L10,70 L20,80 L30,70 L150,80" stroke="#FFD700" stroke-width="4" fill="none"/>
+                </svg>
+                <svg id="item-whip" class="prop-item" viewBox="0 0 50 150" width="60" style="right: 40px; bottom: 60px;">
+                    <line x1="25" y1="100" x2="25" y2="150" stroke="#5C3A21" stroke-width="6"/>
+                    <path d="M25,100 Q40,50 10,10" stroke="#fff" stroke-width="2" fill="none"/>
+                </svg>
+            </div>
+
+            <div class="props-bar">
+                <button class="prop-btn" onclick="equip('frame', this)">🐎 竹木驴架</button>
+                <button class="prop-btn" onclick="equip('cloth', this)">🎀 彩绸驴围</button>
+                <button class="prop-btn" onclick="equip('whip', this)">🦯 赶驴马鞭</button>
+            </div>
+            <div class="status-msg" id="status-paolv">组装进度: 0/3</div>
+        </div>
+    </div>
+
+    <!-- ================= 2. 柳编 ================= -->
+    <div class="section" id="liubian" style="background-image: url('bg-liubian.jpg');">
+        <div class="overlay"></div>
+        <div class="content-box">
+            <div class="title-container">
+                <div class="title-vertical">三边柳编</div>
+                <div class="text-content">
+                    <div class="tag">省级非物质文化遗产 · 手工技艺</div>
+                    <p class="desc-text">利用当地生长的沙柳，经过剥皮、水泡等工序，手艺人凭借一双巧手，将粗壮的柳条作为经线，柔软的细柳条作为纬线，通过平编、绞编等技法，使柳条严密交错。</p>
+                </div>
+            </div>
+            <div class="history-text">
+                <strong>物尽其用：</strong> 编织出的器具不仅结实耐用，其纹理更是质朴美观。柳编凝聚了黄土高原劳动人民“就地取材、巧夺天工”的生存智慧。
+            </div>
+        </div>
+        <div class="interactive-box">
+            <div class="edu-title">技法模拟：上下交错绞编</div>
+            <div class="edu-hint">按住鼠标从左向右拖拽，使金黄纬线“一上一下”穿过褐色经线</div>
+            
+            <div class="weave-area" id="weave-area" onmousedown="startWeave(event)" onmousemove="doWeave(event)" onmouseup="stopWeave()">
+                <div class="warp-line" style="left: 40px;"></div><div class="warp-line" style="left: 100px;"></div>
+                <div class="warp-line" style="left: 160px;"></div><div class="warp-line" style="left: 220px;"></div>
+                <svg style="width:100%; height:100%; pointer-events:none; position:absolute;">
+                    <path class="weft-path" id="weft-line" d=""></path>
+                </svg>
+            </div>
+            <div class="status-msg" id="status-liubian">穿透经线: 0 / 4</div>
+        </div>
+    </div>
+
+    <!-- ================= 3. 剁荞面 ================= -->
+    <div class="section" id="duomian" style="background-image: url('bg-duomian.jpg');">
+        <div class="overlay"></div>
+        <div class="content-box">
+            <div class="title-container">
+                <div class="title-vertical">剁荞面技</div>
+                <div class="text-content">
+                    <div class="tag">市级非物质文化遗产 · 传统美食</div>
+                    <p class="desc-text">靖边剁荞面是极具观赏性的美食技艺。一碗好面，功夫全在手上：揉面要上劲，擀面要均匀。最后的“剁”，厨师双手握大刀，刀法如雨打芭蕉，快而不断。</p>
+                </div>
+            </div>
+            <div class="history-text">
+                <strong>饮食文化：</strong> 剁出的面条棱角分明。煮熟后浇上靖边特有的羊肉臊子，面条筋道、羊肉鲜香。那一刀一落，是陕北粗粮精做的巅峰。
+            </div>
+        </div>
+        <div class="interactive-box">
+            <div class="edu-title">工序体验：揉 ➡️ 擀 ➡️ 剁</div>
+            <div class="edu-hint" id="hint-duomian">1. 鼠标【左右拖拽】面团进行揉面</div>
+            
+            <div style="position:relative; width:300px; height:300px; overflow:hidden;" onwheel="rollDough(event)">
+                <div class="board"></div>
+                <div class="dough" id="dough" onmousedown="startKnead(event)" onmousemove="doKnead(event)" onmouseup="stopKnead()"></div>
+                <svg class="knife" id="knife" viewBox="0 0 100 60">
+                    <path d="M10,10 L90,10 L90,50 L10,60 Z" fill="#999"/>
+                    <rect x="30" y="0" width="40" height="10" fill="#5C3A21"/> 
+                </svg>
+            </div>
+            <div class="status-msg" id="status-duomian">当前工序: 揉面</div>
+        </div>
+    </div>
+
+    <!-- ================= 4. 霸王鞭 ================= -->
+    <div class="section" id="bawang" style="background-image: url('bg-bawang.jpg');">
+        <div class="overlay"></div>
+        <div class="content-box">
+            <div class="title-container">
+                <div class="title-vertical">霸王鞭舞</div>
+                <div class="text-content">
+                    <div class="tag">省级非物质文化遗产 · 传统舞蹈</div>
+                    <p class="desc-text">霸王鞭是一根穿有铜钱的彩绘木棍。舞者手持木棍，在跳跃中精准敲击肩、臂、背、腿等部位，使铜钱发出清脆响声，动作刚健有力，极具武术遗风。</p>
+                </div>
+            </div>
+            <div class="history-text">
+                <strong>祈福意蕴：</strong> 相传此舞与项羽有关。在靖边，人们认为霸王鞭的铜钱响声能“敲走邪气、迎福气”。它是力与美的结合，展现了塞上儿女剽悍豪迈的性格。
+            </div>
+        </div>
+        <div class="interactive-box">
+            <div class="edu-title">招式学习：精准击打</div>
+            <div class="edu-hint">点击人体发光部位，挥动霸王鞭击打出声</div>
+            
+            <div class="body-silhouette">
+                <svg viewBox="0 0 150 350" width="150" height="350">
+                    <circle cx="75" cy="40" r="25" fill="#555"/>
+                    <path d="M40,70 L110,70 L120,180 L30,180 Z" fill="#555"/> 
+                    <path d="M40,180 L20,330 M110,180 L130,330" stroke="#555" stroke-width="25" fill="none"/>
+                    <path d="M30,80 L10,160 M120,80 L140,160" stroke="#555" stroke-width="20" fill="none"/>
+                </svg>
+                
+                <div class="whip-stick" id="whip"><div class="coin"></div><div class="coin"></div><div class="coin"></div></div>
+                <div class="target-circle" id="tg-1" style="top:70px; left:20px;" onclick="strikeTarget(1, 20, 70, -30)"></div>
+                <div class="target-circle" id="tg-2" style="top:150px; right:30px; display:none;" onclick="strikeTarget(2, 100, 150, 30)"></div>
+                <div class="target-circle" id="tg-3" style="bottom:80px; left:10px; display:none;" onclick="strikeTarget(3, 10, 250, -45)"></div>
+            </div>
+            <div class="status-msg" id="status-bawang">招式进度: 0/3</div>
+        </div>
+    </div>
+
+    <!-- ================= 5. 说书 ================= -->
+    <div class="section" id="shuoshu" style="background-image: url('bg-shuoshu.jpg');">
+        <div class="overlay"></div>
+        <div class="content-box">
+            <div class="title-container">
+                <div class="title-vertical">陕北说书</div>
+                <div class="text-content">
+                    <div class="tag">市级非物质文化遗产 · 曲艺</div>
+                    <p class="desc-text">靖边说书人是真正的全能艺人。他们不仅要嗓音高亢唱出长篇故事，手中还要弹奏三弦，腿上还要绑着梆子打节拍。简单的乐器，在他们手中化作了千军万马。</p>
+                </div>
+            </div>
+            <div class="history-text">
+                <strong>灵魂之音：</strong> 盲人说书匠曾是黄土高原上文化的传播者。那铮铮作响的三弦声，是陕北人最深沉的精神寄托，被誉为“黄土高原上的布鲁斯”。
+            </div>
+        </div>
+        <div class="interactive-box">
+            <div class="edu-title">乐器解剖与演奏</div>
+            <div class="edu-hint">点击发光部位查看介绍，划动琴弦/点击梆子演奏</div>
+            
+            <div class="shuoshu-scene">
+                <!-- 具象三弦琴 -->
+                <div class="sanxian-box">
+                    <svg viewBox="0 0 100 350" width="100" height="350">
+                        <rect x="40" y="20" width="20" height="250" fill="#5C3A21" class="clickable-part" onclick="showInstInfo('琴杆', '三弦的主体骨架，多用硬木制作。无品无相，全凭说书人手指上下滑动来寻找音准。')"/> 
+                        <g class="clickable-part" onclick="showInstInfo('琴鼓与蛇皮', '底部共鸣箱。表面蒙有蛇皮，击打或拨弦时，声音通过蛇皮震动放大，穿透力极强。')">
+                            <circle cx="50" cy="300" r="40" fill="#D2B48C"/> 
+                            <circle cx="50" cy="300" r="30" fill="#F4EAE0" stroke="#333" stroke-width="2"/>
+                        </g>
+                        <g class="clickable-part" onclick="showInstInfo('琴轸 (轴)', '调节三弦音高的部件。说书前必须“定弦”，三根弦分别定为高、中、低音。')">
+                            <rect x="25" y="30" width="15" height="5" fill="#ccc"/>
+                            <rect x="60" y="50" width="15" height="5" fill="#ccc"/>
+                            <rect x="25" y="70" width="15" height="5" fill="#ccc"/>
+                        </g>
+                        <!-- 动态琴弦 -->
+                        <path id="sx-str1" d="M45,40 Q45,170 45,300" stroke="#fff" stroke-width="2" fill="none" pointer-events="none"/>
+                        <path id="sx-str2" d="M50,60 Q50,180 50,300" stroke="#fff" stroke-width="2" fill="none" pointer-events="none"/>
+                        <path id="sx-str3" d="M55,80 Q55,190 55,300" stroke="#fff" stroke-width="2" fill="none" pointer-events="none"/>
+                    </svg>
+                    <!-- 交互触发区 -->
+                    <div class="string-hitbox" style="left: 35px;" onmousemove="pluck(1)" onmouseleave="resetStr(1)" onclick="showInstInfo('琴弦', '三根琴弦。说书人手指灵动按压滑拨，可模拟出人声的哀怨与骏马的奔腾。')"></div>
+                    <div class="string-hitbox" style="left: 45px;" onmousemove="pluck(2)" onmouseleave="resetStr(2)" onclick="showInstInfo('琴弦', '三根琴弦。说书人手指灵动按压滑拨，可模拟出人声的哀怨与骏马的奔腾。')"></div>
+                    <div class="string-hitbox" style="left: 55px;" onmousemove="pluck(3)" onmouseleave="resetStr(3)" onclick="showInstInfo('琴弦', '三根琴弦。说书人手指灵动按压滑拨，可模拟出人声的哀怨与骏马的奔腾。')"></div>
+                </div>
+
+                <!-- 具象绑腿梆子 -->
+                <div class="bangzi" id="bangzi" onclick="hitBangzi(); showInstInfo('绑腿梆子 (甩板)', '说书人绑在小腿上的长条木板。通过有节奏地抖腿敲击打节拍，一人即是一支乐队。')">
+                    <svg viewBox="0 0 60 150" width="60" height="150">
+                        <path d="M10,0 L50,0 L50,150 L10,150 Z" fill="#8B4513"/> 
+                        <path id="bz-top" d="M0,20 L40,20 L40,130 L0,130 Z" fill="#A0522D" style="transition:0.1s; transform-origin: left;"/>
+                        <rect x="15" y="50" width="30" height="5" fill="#222"/> 
+                        <rect x="15" y="100" width="30" height="5" fill="#222"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="inst-desc-panel" id="inst-desc-panel">👉 请点击三弦琴各部位或梆子，查看乐器科普。</div>
+            <div class="status-msg" id="status-shuoshu" style="bottom: 5px;">演奏并查看介绍即可完成</div>
+        </div>
+    </div>
+
+    <!-- ================= 6. 致敬尾页 ================= -->
+    <div class="section center-layout" id="footer" style="background-image: url('bg-footer.jpg');">
+        <div class="overlay"></div>
+        <div class="cert-box">
+            <h2>传承不息 · 薪火相传</h2>
+            <p style="color: #ccc; font-size: 1.1rem; margin-bottom: 20px;">感谢您完成靖边五大非遗的深度探索<br>每一次凝视与聆听，都是对古老文化最深情的守护</p>
+            <h1>靖边非遗数字守护人</h1>
+            <div class="seal-stamp">指尖<br>靖边</div>
+            <a href="#hero" class="btn-large" style="margin-top: 30px;">↑ 返回首页重温</a>
+        </div>
+    </div>
+
+    <!-- ================= 视频弹窗 (自动播放) ================= -->
+    <div class="video-modal" id="video-modal">
+        <div style="color:var(--primary); font-size:1.5rem; margin-bottom:15px;" id="video-title">传承人访谈</div>
+        <div class="video-container">
+            <video id="ich-video" controls playsinline><source src="" type="video/mp4"></video>
+        </div>
+        <button class="close-video" onclick="closeVideo()">看完关闭，继续探索</button>
+    </div>
+
+    <script>
+        // ================= 核心 Web Audio 逻辑 =================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type='sine', dur=0.2, vol=0.5) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = type; osc.frequency.value = freq;
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+            osc.start(); osc.stop(audioCtx.currentTime + dur);
+        }
+
+        // ================= 视频数据配置 =================
+        const videoData = {
+            'paolv': { t: '靖边跑驴', src: 'paolv-video.mp4' },
+            'liubian': { t: '三边柳编 ', src: 'liubian-video.mp4' },
+            'duomian': { t: '剁荞面', src: 'duomian-video.mp4' },
+            'bawang': { t: '霸王鞭', src: 'bawang-video.mp4' },
+            'shuoshu': { t: '陕北说书', src: 'shuoshu-video.mp4' }
+        };
+        const completed = new Set();
+        
+        // 通关成功并自动播放视频逻辑
+        function success(id) {
+            if(completed.has(id)) return;
+            completed.add(id);
+            document.getElementById('dot-'+id).classList.add('active');
+            document.getElementById('status-'+id).innerText = "体验完成 ✓";
+            document.getElementById('status-'+id).style.color = "#0f0";
+            
+            setTimeout(() => {
+                const vModal = document.getElementById('video-modal');
+                const vEl = document.getElementById('ich-video');
+                document.getElementById('video-title').innerText = videoData[id].t;
+                vEl.src = videoData[id].src;
+                vModal.classList.add('show');
+                
+                // 核心：因为刚才用户有点击动作，此处自动播放通常不会被浏览器拦截
+                vEl.play().catch(e => console.log("浏览器限制自动播放，请手动点击播放", e));
+            }, 800);
+        }
+        
+        // 关闭视频窗口逻辑
+        function closeVideo() { 
+            document.getElementById('video-modal').classList.remove('show'); 
+            document.getElementById('ich-video').pause(); 
+            
+            // 如果5个非遗全部完成，提示并自动滚动到证书尾页
+            if(completed.size === 5) {
+                setTimeout(() => {
+                    alert("恭喜您已探索完所有非遗项目，即将为您颁发守护人证书！");
+                    window.location.href = "#footer";
+                }, 500);
+            }
+        }
+
+        // ================= 1. 跑驴 =================
+        let eqCount = 0;
+        function equip(item, btn) {
+            if(btn.style.opacity === '0.3') return;
+            playTone(800, 'triangle', 0.1);
+            btn.style.opacity = '0.3';
+            document.getElementById('item-'+item).classList.add('equipped');
+            eqCount++;
+            document.getElementById('status-paolv').innerText = `组装进度: ${eqCount}/3`;
+            if(eqCount === 3) success('paolv');
+        }
+
+        // ================= 2. 柳编 =================
+        let isWeaving = false, lastX = 0, weftPath = "", crossCount = 0;
+        function startWeave(e) { 
+            if(completed.has('liubian')) return;
+            isWeaving = true; lastX = e.offsetX; 
+            weftPath = `M${lastX},150`; 
+        }
+        function doWeave(e) {
+            if(!isWeaving) return;
+            let curX = e.offsetX;
+            let y = 150 + Math.sin(curX * 0.1) * 15; 
+            weftPath += ` L${curX},${y}`;
+            document.getElementById('weft-line').setAttribute('d', weftPath);
+            
+            if(curX > 50 && crossCount === 0) { crossCount=1; playTone(400, 'square', 0.1); }
+            if(curX > 110 && crossCount === 1) { crossCount=2; playTone(450, 'square', 0.1); }
+            if(curX > 170 && crossCount === 2) { crossCount=3; playTone(500, 'square', 0.1); }
+            if(curX > 230 && crossCount === 3) { crossCount=4; playTone(550, 'square', 0.1); }
+            
+            document.getElementById('status-liubian').innerText = `穿透经线: ${crossCount} / 4`;
+            if(crossCount === 4) { isWeaving = false; success('liubian'); }
+        }
+        function stopWeave() { isWeaving = false; }
+
+        // ================= 3. 剁面 =================
+        let dmState = 0, kneadVal = 0, rollVal = 100, isKneading = false;
+        const dough = document.getElementById('dough');
+        function startKnead() { isKneading = true; }
+        function stopKnead() { isKneading = false; dough.style.transform = `scaleX(1)`;}
+        function doKnead(e) {
+            if(dmState !== 0 || !isKneading) return;
+            kneadVal++;
+            dough.style.transform = `scaleX(${1 + Math.sin(kneadVal*0.5)*0.2})`;
+            if(kneadVal > 30) { 
+                dmState = 1; playTone(600, 'sine', 0.2);
+                document.getElementById('hint-duomian').innerText = "2. 鼠标悬停在面团上【滚动滚轮】擀平";
+                document.getElementById('status-duomian').innerText = "当前工序: 擀面";
+            }
+        }
+        function rollDough(e) {
+            if(dmState !== 1) return;
+            e.preventDefault();
+            if(e.deltaY > 0 && rollVal < 250) rollVal += 15; 
+            dough.style.width = rollVal + 'px';
+            dough.style.height = (60 - (rollVal-100)*0.1) + 'px'; 
+            dough.style.borderRadius = "20px";
+            if(rollVal >= 250) {
+                dmState = 2; playTone(700, 'sine', 0.2);
+                document.getElementById('hint-duomian').innerText = "3. 在区域内【点击鼠标】连续剁面";
+                document.getElementById('status-duomian').innerText = "当前工序: 剁面 (0/5)";
+                document.getElementById('knife').style.opacity = 1;
+            }
+        }
+        document.getElementById('duomian').addEventListener('click', function(e) {
+            if(dmState === 2 && e.target.closest('.interactive-box')) {
+                playTone(150, 'square', 0.05); 
+                let k = document.getElementById('knife');
+                k.style.transform = 'rotate(-20deg)'; setTimeout(()=> k.style.transform='rotate(0deg)', 50);
+                
+                let nd = document.createElement('div'); nd.className = 'noodle-strand';
+                nd.style.left = (Math.random()*150 + 50) + 'px';
+                k.parentElement.appendChild(nd);
+                
+                kneadVal++; 
+                document.getElementById('status-duomian').innerText = `当前工序: 剁面 (${kneadVal-30}/5)`;
+                if(kneadVal - 30 >= 5) success('duomian');
+            }
+        });
+
+        // ================= 4. 霸王鞭 =================
+        let curTg = 1;
+        function strikeTarget(id, x, y, angle) {
+            if(completed.has('bawang')) return;
+            if(id === curTg) {
+                playTone(2500, 'square', 0.1, 0.2);
+                document.getElementById('tg-'+id).style.display = 'none';
+                let whip = document.getElementById('whip');
+                whip.style.opacity = 1; whip.style.left = (x - 20) + 'px'; whip.style.top = (y + 10) + 'px'; whip.style.transform = `rotate(${angle}deg)`;
+
+                curTg++;
+                document.getElementById('status-bawang').innerText = `招式进度: ${id}/3`;
+                if(curTg <= 3) setTimeout(()=> document.getElementById('tg-'+curTg).style.display = 'block', 400);
+                else setTimeout(()=> success('bawang'), 500);
+            }
+        }
+
+        // ================= 5. 说书 =================
+        let pSet = new Set(), bHit = false, infoViewed = new Set();
+        
+        function showInstInfo(title, desc) {
+            document.getElementById('inst-desc-panel').innerHTML = `<span style="color:var(--primary); font-weight:bold;">【${title}】</span><br>${desc}`;
+            infoViewed.add(title);
+            checkShuoshu();
+        }
+
+        function pluck(idx) {
+            if(completed.has('shuoshu')) return;
+            if(!pSet.has(idx)) {
+                pSet.add(idx);
+                let freqs = [300, 350, 400]; 
+                playTone(freqs[idx-1], 'triangle', 0.4);
+                let path = document.getElementById('sx-str'+idx);
+                let d = path.getAttribute('d');
+                path.setAttribute('d', d.replace('170', '150').replace('180','160').replace('190','170'));
+                checkShuoshu();
+            }
+        }
+        function resetStr(idx) {
+            let path = document.getElementById('sx-str'+idx);
+            if(idx==1) path.setAttribute('d', 'M45,40 Q45,170 45,300');
+            if(idx==2) path.setAttribute('d', 'M50,60 Q50,180 50,300');
+            if(idx==3) path.setAttribute('d', 'M55,80 Q55,190 55,300');
+        }
+        
+        function hitBangzi() {
+            if(completed.has('shuoshu')) return;
+            playTone(800, 'square', 0.05);
+            let top = document.getElementById('bz-top');
+            top.style.transform = 'rotate(-15deg)';
+            setTimeout(()=> top.style.transform = 'rotate(0deg)', 50);
+            bHit = true;
+            checkShuoshu();
+        }
+        
+        function checkShuoshu() {
+            if(pSet.size === 3 && bHit && infoViewed.size >= 2) {
+                success('shuoshu');
+            }
+        }
+    </script>
+</body>
+</html>
